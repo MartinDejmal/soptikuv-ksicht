@@ -1,6 +1,6 @@
 # Webová konfigurace
 
-Otevři http://192.168.0.144/. Web je součástí firmwaru, používá vlastní HTTP server
+Web je součástí firmwaru, používá vlastní HTTP server
 ESP-IDF a všechny styly i skripty poskytuje zařízení. Dle zadání nemá přihlášení.
 Autentikace ESPHome API, OTA, HA a bridge zůstává zachovaná.
 
