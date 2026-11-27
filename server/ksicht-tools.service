@@ -1,0 +1,31 @@
+[Unit]
+Description=Soptik voice read-only calendar and weather broker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ksicht-tools
+Group=ksicht-tools
+WorkingDirectory=/opt/ksicht-tools
+ExecStart=/usr/bin/python3 -m server.limited_tools.broker /etc/ksicht-tools/broker.json
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ReadWritePaths=/var/lib/ksicht-tools
+MemoryMax=256M
+TasksMax=32
+
+[Install]
+WantedBy=multi-user.target

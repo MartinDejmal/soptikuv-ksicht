@@ -1,0 +1,14 @@
+{
+  "id": "ksicht-limited-tools",
+  "name": "Soptík voice read-only tools",
+  "version": "1.0.0",
+  "contracts": {"tools": ["ksicht_web_search", "ksicht_weather", "ksicht_calendar_list", "ksicht_calendar_events", "ksicht_calendar_event"]},
+  "toolMetadata": {
+    "ksicht_web_search": {"optional": true}, "ksicht_weather": {"optional": true},
+    "ksicht_calendar_list": {"optional": true}, "ksicht_calendar_events": {"optional": true},
+    "ksicht_calendar_event": {"optional": true}
+  },
+  "configSchema": {"type":"object", "additionalProperties":false,
+    "properties":{"workspace":{"type":"string"},"brokerTokenFile":{"type":"string"},"auditFile":{"type":"string"}},
+    "required":["workspace","brokerTokenFile","auditFile"]}
+}

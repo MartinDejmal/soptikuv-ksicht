@@ -172,3 +172,55 @@ Po restartu byl web dostupný na novém portu, šifrovaný klient se přihlásil
 6054 a OTA naslouchalo na 3233 (neprováděl se další upload). Následně byly všechny
 tři porty vráceny, konfigurace po restartu porovnána s původní a ověřeno opětovné
 připojení produkčního HA hlasového klienta. Výstup: `.local/web-ports-test.json`.
+
+## Omezené čtecí nástroje – 27. 11. 2026
+
+Nasazeno na skutečný server SOPTIK, OpenClaw 2026.11.3 / Codex 0.164.0.
+Firmware ESP32 ani konfigurace HA se při této změně neměnily. Závěrečný stav
+terminálu `.144`: `Jsem tu`, `voice_connected: true`.
+
+- 28 Python testů a 3 Node testy prošly: politika, runtime reporty, síťová hranice,
+  dynamická inventura/skryté/nové kalendáře, detail, stránkování a chyby, odmítnutí
+  zápisů, ověření OAuth scopes, změny konfigurace a cílený rollback.
+- Přes skutečný autentizovaný TLS bridge prošlo 12 scénářů včetně skutečně
+  auditovaného hledání, počasí Zličín/Brno, kalendářů, detailu a navazujících
+  dotazů ve stejné session. Audit koreluje s 17 skutečnými Google Calendar GET
+  požadavky; tokeny ani obsah událostí v tomto protokolu nejsou.
+- Účet vrátil 13 přístupných kalendářů. V negativních testech broker odmítl
+  vytvoření/úpravu/smazání, neznámé dispatch operace a PUT/PATCH/DELETE. Kontrolní
+  otisk 20 skutečných událostí před a po těchto testech zůstal stejný.
+- Skutečná Gateway RPC `tools.invoke` pro `ksicht` odmítla shell, jeho alias,
+  filesystem, poštu, zprávy, delegaci, gateway správu a calendar write nástroje.
+  Odmítnut byl i skutečný další načtený plugin `guest_calendar_availability`.
+- Z nativního úložiště konkrétní hlasové konverzace byl přečten receipt
+  `nativeToolPolicyRestricted: true`, fingerprint restricted konfigurace a
+  nepřítomnost deferred nástrojů. Telemetrie téhož threadu má vypnuté shell/code
+  mode, aplikace/pluginy, delegaci, image/FS helper a nativní web. Backend flag
+  `unified_exec: true` sám o sobě neuděluje shell; rozhodující jsou vypnutý shell,
+  prázdná execution environments a skutečné odmítnutí níže.
+- **Nativní canary test byl nutný:** providerův V8 dispatcher inzeroval také
+  `apply_patch` a MCP helpery mimo report pěti OpenClaw nástrojů. Při zastaveném
+  bridge se dočasně výslovně povolil pokus o patch vlastního kontrolního souboru
+  v promptu. Skutečný native tool call skončil `No usable execution environment`;
+  soubor se nezměnil. Shell/read/delegace/process/require/fetch byly `undefined`,
+  import Node FS selhal, MCP seznamy byly prázdné a čtení odmítlo vypnuté
+  `orchestrator.mcp.enabled`. Persona, experimentální native konfigurace i canary
+  soubory byly vráceny/odstraněny. Nejde o pouhé promptové odmítnutí modelu.
+- Poslední skutečné weather i calendar turny po obnovení bridge vrátily HTTP 200
+  a byly nástrojově zpracovány; kalendářový dotaz znovu vrátil 13 kalendářů.
+  Všechny ostatní OpenClaw části a původní bridge TLS/auth
+  byly programově porovnány s původní zálohou a shodují se.
+
+Samostatný read-only Google OAuth grant nebyl dostupný; aktivní je technicky
+vynucený GET-only broker nad existujícím širším grantem, pod jiným OS účtem.
+Pro nynější provoz není potřeba interaktivní přihlášení; oddělený skutečně
+read-only Google grant by nový interaktivní souhlas vyžadoval. Dočasná kopie
+credentialu u operátora byla odstraněna.
+
+Soptík nezávisle přečetl původní nativní tool call a jeho odmítnutí execution
+prostředím, ověřil vypnuté MCP, obnovenou personu, odstranění dočasné konfigurace
+i kopie credentialu a běžící služby. Ověření platí pro zaznamenané verze a tuto
+konfiguraci; upgrade runtime vyžaduje novou kvalifikaci.
+
+Podrobnosti, soukromé zálohy a rollback: [omezené nástroje](limited-tools.md).
+Sanitizovaná evidence: [JSON protokol](limited-tools-verification.json).

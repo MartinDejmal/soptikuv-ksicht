@@ -5,6 +5,7 @@ import tempfile
 import threading
 import unittest
 from server.bridge import Bridge, BridgeError, Server, parse_agent_reply, validate_turn
+from server.limited_tools.contract import POLICY, PLUGIN
 
 
 class BridgeTests(unittest.TestCase):
@@ -13,12 +14,18 @@ class BridgeTests(unittest.TestCase):
         self.root = Path(self.directory.name)
         (self.root / "token").write_text("test-" + "a" * 40)
         self.policy = {"agents": {"entries": {"ksicht": {
-            "workspace": str(self.root / "workspace"), "tools": {"deny": ["*"]}}}}}
+            "workspace": str(self.root / "workspace"), "tools": json.loads(json.dumps(POLICY))}}},
+            "plugins": {"entries": {PLUGIN: {"enabled": True, "config": {"workspace": str(self.root / "workspace")}}}},
+            "tools": {"web": {"search": {"provider": "codex"}}}}
+        (self.root / "runtime.json").write_text('{"version":"2026.11.3"}')
+        (self.root / "plugin").write_text("reviewed")
         self.config_path = self.root / "openclaw.json"
         self.config_path.write_text(json.dumps(self.policy))
         self.bridge = Bridge({"token_file": str(self.root / "token"),
                               "openclaw_config": str(self.config_path),
-                              "workspace": str(self.root / "workspace")})
+                              "workspace": str(self.root / "workspace"),
+                              "runtime_package_json": str(self.root / "runtime.json"),
+                              "plugin_sha256": {str(self.root / "plugin"): __import__('hashlib').sha256(b'reviewed').hexdigest()}})
         self.calls = []
         self.bridge.run_agent = lambda text, cid: self.calls.append((text, cid)) or "Pět."
 
@@ -41,11 +48,18 @@ class BridgeTests(unittest.TestCase):
         self.assertNotEqual(first["conversation_id"], third["conversation_id"])
 
     def test_policy_change_fails_closed(self):
-        self.policy["agents"]["entries"]["ksicht"]["tools"]["deny"] = []
+        self.policy["agents"]["entries"]["ksicht"]["tools"]["allow"].append("exec")
         self.config_path.write_text(json.dumps(self.policy))
         with self.assertRaises(BridgeError) as error:
             self.bridge.turn({"text": "hello"})
         self.assertEqual(error.exception.code, "unsafe_agent_policy")
+        self.assertFalse(self.calls)
+
+    def test_new_native_configuration_fails_closed_before_model(self):
+        config=self.root/'agents/ksicht/agent/codex-home/config.toml'
+        config.parent.mkdir(parents=True);config.write_text('[features]\ncode_mode_host=false\n')
+        with self.assertRaises(BridgeError) as error:self.bridge.turn({'text':'hello'})
+        self.assertEqual(error.exception.code,'unreviewed_native_configuration')
         self.assertFalse(self.calls)
 
     def test_failed_remote_history_is_not_reused(self):

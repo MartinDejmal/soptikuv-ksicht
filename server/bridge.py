@@ -1,4 +1,4 @@
-"""Authenticated TLS text bridge to one tool-free OpenClaw agent.
+"""Authenticated TLS text bridge to one narrowly allowlisted OpenClaw agent.
 
 Only the HA integration's scoped bearer token crosses the network. OpenClaw
 credentials stay in their existing local store. Request bodies are never logged.
@@ -17,6 +17,10 @@ import subprocess
 import tempfile
 import threading
 import time
+if __package__:
+    from .limited_tools.policy import check_config, check_runtime_report, PolicyError
+else:
+    from limited_tools.policy import check_config, check_runtime_report, PolicyError
 
 AGENT = "ksicht"
 MAX_BODY = 8192
@@ -45,7 +49,7 @@ def validate_turn(payload):
     return text, conversation_id
 
 
-def parse_agent_reply(stdout):
+def parse_agent_reply(stdout, validate_report=None):
     # CLI logs may precede its stable JSON envelope. Do not return metadata,
     # tool output, stderr, media URLs, or any other agent/runtime fields to HA.
     decoder = json.JSONDecoder()
@@ -56,6 +60,8 @@ def parse_agent_reply(stdout):
             continue
         if not isinstance(value, dict) or value.get("status") != "ok":
             continue
+        if validate_report is not None:
+            validate_report(value.get("result", {}).get("meta", {}).get("systemPromptReport"))
         payloads = value.get("result", {}).get("payloads", [])
         if not isinstance(payloads, list):
             continue
@@ -79,16 +85,28 @@ class Bridge:
 
     def check_policy(self):
         config = json.loads(Path(self.config["openclaw_config"]).read_text())
-        agent = config.get("agents", {}).get("entries", {}).get(AGENT)
-        if not isinstance(agent, dict):
-            raise BridgeError(503, "agent_unavailable")
-        if "*" not in agent.get("tools", {}).get("deny", []):
-            raise BridgeError(503, "unsafe_agent_policy")
-        if Path(agent.get("workspace", "")).resolve() != Path(self.config["workspace"]).resolve():
-            raise BridgeError(503, "unsafe_agent_workspace")
+        try:
+            check_config(config, self.config["workspace"])
+            runtime = json.loads(Path(self.config["runtime_package_json"]).read_text())
+            if runtime.get("version") != "2026.11.3":
+                raise PolicyError("unreviewed_runtime_version")
+            native_config = Path(self.config["openclaw_config"]).parent / "agents" / AGENT / "agent" / "codex-home" / "config.toml"
+            if native_config.exists():
+                raise PolicyError("unreviewed_native_configuration")
+            files = self.config.get("plugin_sha256")
+            if not isinstance(files, dict) or not files:
+                raise PolicyError("missing_plugin_integrity")
+            for path, expected in files.items():
+                if hashlib.sha256(Path(path).read_bytes()).hexdigest() != expected:
+                    raise PolicyError("plugin_integrity_mismatch")
+        except PolicyError as error:
+            raise BridgeError(503, str(error)) from None
+        except (OSError, KeyError, ValueError, TypeError):
+            raise BridgeError(503, "runtime_policy_unavailable") from None
 
     def run_agent(self, text, conversation_id):
         key = hmac.new(self.token.encode(), conversation_id.encode(), hashlib.sha256).hexdigest()[:32]
+        session_key = f"agent:{AGENT}:voice:{key}"
         with tempfile.TemporaryDirectory(prefix="soptik-voice-") as directory:
             prompt = Path(directory) / "prompt.txt"
             prompt.write_text(text, encoding="utf-8")
@@ -96,7 +114,7 @@ class Bridge:
             try:
                 result = subprocess.run([
                     self.config["openclaw"], "agent", "--agent", AGENT,
-                    "--session-key", f"agent:{AGENT}:voice:{key}",
+                    "--session-key", session_key,
                     "--message-file", str(prompt), "--json", "--thinking", "low",
                     "--timeout", str(self.config.get("timeout_seconds", 90)),
                 ], capture_output=True, text=True, encoding="utf-8",
@@ -106,7 +124,16 @@ class Bridge:
                 raise BridgeError(504, "agent_timeout") from None
         if result.returncode != 0 or len(result.stdout) > 1024 * 1024:
             raise BridgeError(502, "agent_failed")
-        return parse_agent_reply(result.stdout)
+        # A missing/partial/expanded actual runtime catalog is a failed turn,
+        # never evidence that a configured plugin was callable.
+        def validate(report):
+            try:
+                check_runtime_report(report, self.config["workspace"], session_key)
+            except PolicyError as error:
+                raise BridgeError(503, str(error)) from None
+            print(json.dumps({"event":"ksicht_runtime_catalog", "session":hashlib.sha256(session_key.encode()).hexdigest()[:24],
+                "tools":[item["name"] for item in report["tools"]["entries"]], "workspace_verified":True}), flush=True)
+        return parse_agent_reply(result.stdout, validate)
 
     def turn(self, payload):
         text, conversation_id = validate_turn(payload)

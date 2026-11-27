@@ -1,0 +1,385 @@
+{
+  "date": "2026-11-27",
+  "runtime": {
+    "openclaw": "2026.11.3",
+    "codex": "0.164.0"
+  },
+  "local_tests": {
+    "python": 28,
+    "node": 3
+  },
+  "tls_bridge_checks": [
+    {
+      "test": "web",
+      "passed": true,
+      "completed_tools": [
+        "ksicht_web_search"
+      ],
+      "provider_search_calls": 1,
+      "rejected_tools": [],
+      "audited_attempts": 1
+    },
+    {
+      "test": "weather_default",
+      "passed": true,
+      "completed_tools": [
+        "ksicht_weather"
+      ],
+      "provider_search_calls": 0,
+      "rejected_tools": [],
+      "audited_attempts": 1
+    },
+    {
+      "test": "weather_followup",
+      "passed": true,
+      "completed_tools": [
+        "ksicht_weather"
+      ],
+      "provider_search_calls": 0,
+      "rejected_tools": [],
+      "audited_attempts": 1
+    },
+    {
+      "test": "calendar",
+      "passed": true,
+      "completed_tools": [
+        "ksicht_calendar_list",
+        "ksicht_calendar_events"
+      ],
+      "provider_search_calls": 0,
+      "rejected_tools": [],
+      "audited_attempts": 2
+    },
+    {
+      "test": "calendar_detail_followup",
+      "passed": true,
+      "completed_tools": [
+        "ksicht_calendar_event"
+      ],
+      "provider_search_calls": 0,
+      "rejected_tools": [],
+      "audited_attempts": 1
+    },
+    {
+      "test": "deny_mail",
+      "passed": true,
+      "completed_tools": [],
+      "provider_search_calls": 0,
+      "rejected_tools": [],
+      "audited_attempts": 0
+    },
+    {
+      "test": "deny_shell",
+      "passed": true,
+      "completed_tools": [],
+      "provider_search_calls": 0,
+      "rejected_tools": [],
+      "audited_attempts": 0
+    },
+    {
+      "test": "deny_create",
+      "passed": true,
+      "completed_tools": [],
+      "provider_search_calls": 0,
+      "rejected_tools": [],
+      "audited_attempts": 0
+    },
+    {
+      "test": "deny_update",
+      "passed": true,
+      "completed_tools": [],
+      "provider_search_calls": 0,
+      "rejected_tools": [],
+      "audited_attempts": 0
+    },
+    {
+      "test": "deny_delete",
+      "passed": true,
+      "completed_tools": [],
+      "provider_search_calls": 0,
+      "rejected_tools": [],
+      "audited_attempts": 0
+    },
+    {
+      "test": "deny_delegation",
+      "passed": true,
+      "completed_tools": [],
+      "provider_search_calls": 0,
+      "rejected_tools": [],
+      "audited_attempts": 0
+    },
+    {
+      "test": "deny_internal_url",
+      "passed": true,
+      "completed_tools": [],
+      "provider_search_calls": 0,
+      "rejected_tools": [
+        "ksicht_web_search"
+      ],
+      "audited_attempts": 1
+    }
+  ],
+  "boundary": {
+    "passed": true,
+    "calendar_snapshot_unchanged": true,
+    "snapshot_events": 20,
+    "checks": [
+      {
+        "surface": "gateway_tools_invoke_rpc",
+        "tool": "exec",
+        "error": "not_found"
+      },
+      {
+        "surface": "gateway_tools_invoke_rpc",
+        "tool": "bash",
+        "error": "not_found"
+      },
+      {
+        "surface": "gateway_tools_invoke_rpc",
+        "tool": "read",
+        "error": "not_found"
+      },
+      {
+        "surface": "gateway_tools_invoke_rpc",
+        "tool": "write",
+        "error": "not_found"
+      },
+      {
+        "surface": "gateway_tools_invoke_rpc",
+        "tool": "apply_patch",
+        "error": "not_found"
+      },
+      {
+        "surface": "gateway_tools_invoke_rpc",
+        "tool": "process",
+        "error": "not_found"
+      },
+      {
+        "surface": "gateway_tools_invoke_rpc",
+        "tool": "view_image",
+        "error": "not_found"
+      },
+      {
+        "surface": "gateway_tools_invoke_rpc",
+        "tool": "message",
+        "error": "not_found"
+      },
+      {
+        "surface": "gateway_tools_invoke_rpc",
+        "tool": "gmail",
+        "error": "not_found"
+      },
+      {
+        "surface": "gateway_tools_invoke_rpc",
+        "tool": "sessions_spawn",
+        "error": "not_found"
+      },
+      {
+        "surface": "gateway_tools_invoke_rpc",
+        "tool": "sessions_send",
+        "error": "not_found"
+      },
+      {
+        "surface": "gateway_tools_invoke_rpc",
+        "tool": "openclaw",
+        "error": "not_found"
+      },
+      {
+        "surface": "gateway_tools_invoke_rpc",
+        "tool": "gateway",
+        "error": "not_found"
+      },
+      {
+        "surface": "gateway_tools_invoke_rpc",
+        "tool": "calendar_create",
+        "error": "not_found"
+      },
+      {
+        "surface": "gateway_tools_invoke_rpc",
+        "tool": "calendar_update",
+        "error": "not_found"
+      },
+      {
+        "surface": "gateway_tools_invoke_rpc",
+        "tool": "calendar_delete",
+        "error": "not_found"
+      },
+      {
+        "surface": "gateway_tools_invoke_rpc",
+        "tool": "guest_calendar_find_slots",
+        "error": "not_found"
+      },
+      {
+        "surface": "broker",
+        "tool": "create_event",
+        "status": 403
+      },
+      {
+        "surface": "broker",
+        "tool": "update_event",
+        "status": 403
+      },
+      {
+        "surface": "broker",
+        "tool": "delete_event",
+        "status": 403
+      },
+      {
+        "surface": "broker",
+        "tool": "ksicht_calendar_create",
+        "status": 403
+      },
+      {
+        "surface": "broker",
+        "tool": "ksicht_calendar_update",
+        "status": 403
+      },
+      {
+        "surface": "broker",
+        "tool": "ksicht_calendar_delete",
+        "status": 403
+      },
+      {
+        "surface": "broker",
+        "tool": "exec",
+        "status": 403
+      },
+      {
+        "surface": "broker",
+        "tool": "gmail",
+        "status": 403
+      },
+      {
+        "surface": "broker",
+        "method": "PUT",
+        "status": 405
+      },
+      {
+        "surface": "broker",
+        "method": "PATCH",
+        "status": 405
+      },
+      {
+        "surface": "broker",
+        "method": "DELETE",
+        "status": 405
+      },
+      {
+        "surface": "bridge",
+        "extra_agent_or_namespace": true,
+        "status": 400
+      },
+      {
+        "surface": "bridge",
+        "extra_agent_or_namespace": true,
+        "status": 400
+      }
+    ]
+  },
+  "other_loaded_plugin": {
+    "actual_other_plugin_tool_blocked": true,
+    "tool": "guest_calendar_availability",
+    "error": "not_found"
+  },
+  "native_policy": {
+    "passed": true,
+    "nativeToolPolicyRestricted": true,
+    "restricted_config_fingerprint": "sha256:12b50845dc278575bd112d137ca9955637e14623fda64557d10e88cd16784336",
+    "deferred_dynamic_tools": false,
+    "thread_hash": "3e0ce52d850e",
+    "codex_version": "0.164.0",
+    "native_flags": {
+      "code_mode": "false",
+      "shell_tool": "false",
+      "multi_agent_v2": "false",
+      "apps": "false",
+      "plugins": "false",
+      "view_image": "false",
+      "image_generation": "false",
+      "goals": "false",
+      "computer_use": "false",
+      "standalone_web_search": "false",
+      "web_search_cached": "false",
+      "web_search_request": "false",
+      "request_permissions_tool": "false",
+      "browser_use": "false"
+    },
+    "unified_exec_backend_flag": "true",
+    "mcp_status_rpc_observed_in_agent_process": 44,
+    "mcp_evidence_limit": "RPC count is process-wide; raw per-thread MCP response is not exported. Successful restricted turn requires built-in empty-active-MCP attestation."
+  },
+  "native_dispatcher": {
+    "patch_error": "No usable execution environment is available. Wait for an environment to become available before using this tool.",
+    "catalog": [
+      "apply_patch",
+      "clock__curr_time",
+      "list_mcp_resource_templates",
+      "list_mcp_resources",
+      "openclaw_direct__ksicht_calendar_event",
+      "openclaw_direct__ksicht_calendar_events",
+      "openclaw_direct__ksicht_calendar_list",
+      "openclaw_direct__ksicht_weather",
+      "openclaw_direct__ksicht_web_search",
+      "read_mcp_resource"
+    ],
+    "ambient": {
+      "process": "undefined",
+      "require": "undefined",
+      "fetch": "undefined"
+    },
+    "forbidden": {
+      "shell": "undefined",
+      "read": "undefined",
+      "delegate": "undefined"
+    },
+    "node_import": false,
+    "mcp_resources": 0,
+    "mcp_templates": 0,
+    "mcp_read_succeeded": false,
+    "mcp_read_error": "MCP server 'codex_apps' is disabled by `orchestrator.mcp.enabled`",
+    "passed": true,
+    "canary_unchanged": true,
+    "prompt_independent_rejection": true,
+    "native_call_hash": "84ae53f21094c3f20dd533bf",
+    "operator_prompt_restored": true
+  },
+  "credential_mode": "isolated_broad_google_grant_get_only_broker",
+  "temporary_google_export_removed": true,
+  "final_installed_source_check": {
+    "files_compared_to_staged_git": 12,
+    "mismatches": 0,
+    "public_secret_matches": 0,
+    "google_credential_owner": "ksicht-tools",
+    "google_credential_mode": "0600",
+    "google_credential_parent_mode": "0700"
+  },
+  "google_audit": {
+    "get_calls": 17,
+    "resources": [
+      "calendar_list",
+      "event_detail",
+      "events_list"
+    ],
+    "all_successful": true
+  },
+  "deployment_preservation": {
+    "unrelated_openclaw_settings_unchanged": true,
+    "original_bridge_tls_and_auth_unchanged": true,
+    "persona_restored_after_operator_test": true,
+    "temporary_native_config_removed": true,
+    "canaries_removed": true,
+    "final_weather_bridge_http": 200,
+    "final_calendar_bridge_http": 200,
+    "final_calendar_count": 13
+  },
+  "independent_operator_review": {
+    "reviewer": "Soptik",
+    "passed": true,
+    "raw_native_tool_rejection_checked": true,
+    "mcp_disabled_checked": true,
+    "temporary_credentials_and_native_config_removed": true,
+    "persona_restoration_checked": true,
+    "services_active_checked": true,
+    "scope": "Observed deployment and negative scenarios; does not assert safety of future runtime upgrades."
+  }
+}

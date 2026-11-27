@@ -6,6 +6,12 @@
   "token_file": "/home/soptik/.openclaw/ksicht-bridge/token",
   "openclaw": "/path/to/openclaw",
   "openclaw_config": "/home/soptik/.openclaw/openclaw.json",
+  "runtime_package_json": "/home/soptik/.npm-global/lib/node_modules/openclaw/package.json",
+  "plugin_sha256": {
+    "/opt/ksicht-tools/server/openclaw-plugin/index.mjs": "REPLACE_WITH_DEPLOYED_SHA256",
+    "/opt/ksicht-tools/server/openclaw-plugin/package.json": "REPLACE_WITH_DEPLOYED_SHA256",
+    "/opt/ksicht-tools/server/openclaw-plugin/openclaw.plugin.json": "REPLACE_WITH_DEPLOYED_SHA256"
+  },
   "workspace": "/home/soptik/.openclaw/ksicht-workspace",
   "timeout_seconds": 90
 }

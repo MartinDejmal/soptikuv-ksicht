@@ -34,9 +34,13 @@ lokální Piper → reproduktor ESP32.
 Agent `ksicht` je skutečný oddělený agent OpenClaw s vlastní hlasovou personou
 Soptíka, workspace `~/.openclaw/ksicht-workspace` a navazujícím kontextem.
 Nemá osobní paměť ani historii Telegramu. Nastavení je v
-`agents.entries.ksicht`, profil `minimal`, `tools.deny: ["*"]`.
-Hlas není ověření identity; tato verze neprovádí infrastrukturní ani osobní akce.
+`agents.entries.ksicht`. Nyní má konečný allowlist pěti nástrojů pro veřejné
+hledání, počasí a čtení všech přístupných Google kalendářů včetně detailů.
+Shell, filesystem, pošta, delegace a zápisy zůstávají zakázané runtime politikou.
+Hlas není ověření identity; čtení kalendářových detailů zde Marty výslovně schválil.
 Ostatní agenti a jejich oprávnění se nemění.
+
+[Implementace, ověření oprávnění a cílený rollback](../docs/limited-tools.md).
 
 Bridge připouští pouze text a ID konverzace, má pevně určeného agenta,
 HMAC jmenný prostor sezení, jeden souběžný požadavek, limity velikosti a timeout.

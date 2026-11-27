@@ -101,7 +101,10 @@ Přepisy a obsah řeči se do firmware logů nevypisují.
 Terminál je na `grisu-iot`, aktuálně `192.168.0.144`. V HA používá českou pipeline
 **Soptík**: lokální Whisper a Piper, skutečný OpenClaw agent `ksicht` se stejným
 cloudovým modelem jako hlavní Soptík. Hlas má vlastní navazující kontext, bez
-historie Telegramu a osobní paměti. V této verzi nemá nástroje pro provádění akcí.
+historie Telegramu a osobní paměti. Omezené nástroje nově umožňují hledat na webu,
+zjistit počasí (výchozí Praha-Zličín) a číst všechny přístupné Google kalendáře
+včetně detailů. Zápisy, shell, pošta a správa infrastruktury jsou zakázané.
+[Bezpečnostní hranice a rollback](docs/limited-tools.md).
 Podrobnosti nasazení, retence a návratu jsou v [server/README.md](server/README.md).
 
 Při fyzickém testu syntetické otázky prošly reproduktorem a mikrofonem terminálu,

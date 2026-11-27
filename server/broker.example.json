@@ -1,0 +1,6 @@
+{
+  "port": 18791,
+  "token_file": "/var/lib/ksicht-tools/token",
+  "google_credentials_file": "/var/lib/ksicht-tools/google.json",
+  "allow_broad_google_scope": false
+}
