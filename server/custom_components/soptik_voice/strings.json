@@ -1,0 +1,8 @@
+{
+  "title": "Soptík Voice",
+  "config": {
+    "step": {"user": {"title": "Soptík Voice", "data": {"url": "Bridge HTTPS URL", "token": "Scoped bridge token", "certificate": "Pinned server certificate (PEM)"}}},
+    "error": {"invalid_certificate": "Invalid HTTPS origin or certificate", "invalid_auth": "Invalid bridge token", "cannot_connect": "Cannot connect to the voice bridge"},
+    "abort": {"already_configured": "This bridge is already configured"}
+  }
+}

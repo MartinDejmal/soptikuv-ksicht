@@ -1,0 +1,11 @@
+{
+  "listen_host": "192.168.0.245",
+  "listen_port": 18790,
+  "tls_certificate": "/home/soptik/.openclaw/ksicht-bridge/server.crt",
+  "tls_key": "/home/soptik/.openclaw/ksicht-bridge/server.key",
+  "token_file": "/home/soptik/.openclaw/ksicht-bridge/token",
+  "openclaw": "/path/to/openclaw",
+  "openclaw_config": "/home/soptik/.openclaw/openclaw.json",
+  "workspace": "/home/soptik/.openclaw/ksicht-workspace",
+  "timeout_seconds": 90
+}

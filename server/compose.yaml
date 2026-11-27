@@ -1,0 +1,23 @@
+services:
+  whisper:
+    image: rhasspy/wyoming-whisper:3.9.1
+    logging:
+      driver: none
+    restart: unless-stopped
+    command: ["--model", "small-int8", "--language", "cs", "--cpu-threads", "2", "--beam-size", "1"]
+    volumes: ["./whisper:/data"]
+    mem_limit: 1200m
+    cpus: 2.0
+    networks: [ha]
+  piper:
+    image: rhasspy/wyoming-piper:2.5.4
+    restart: unless-stopped
+    command: ["--voice", "cs_CZ-jirka-medium"]
+    volumes: ["./piper:/data"]
+    mem_limit: 400m
+    cpus: 0.5
+    networks: [ha]
+networks:
+  ha:
+    external: true
+    name: ix-home-assistant_default

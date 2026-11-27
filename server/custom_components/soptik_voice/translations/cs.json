@@ -1,0 +1,8 @@
+{
+  "title": "Soptík Voice",
+  "config": {
+    "step": {"user": {"title": "Soptíkův hlas", "data": {"url": "HTTPS adresa bridge", "token": "Účelový token bridge", "certificate": "Připnutý certifikát serveru (PEM)"}}},
+    "error": {"invalid_certificate": "Neplatná HTTPS adresa nebo certifikát", "invalid_auth": "Neplatný token bridge", "cannot_connect": "Hlasový bridge není dostupný"},
+    "abort": {"already_configured": "Tento bridge už je nastavený"}
+  }
+}

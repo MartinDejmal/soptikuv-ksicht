@@ -1,0 +1,15 @@
+[Unit]
+Description=Soptik voice HTTPS bridge
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /home/soptik/.openclaw/ksicht-bridge/bridge.py /home/soptik/.openclaw/ksicht-bridge/bridge.json
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

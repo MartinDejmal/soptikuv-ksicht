@@ -1,0 +1,9 @@
+.venv/
+.esptool4/
+.local/
+*.log
+.esphome/
+secrets.yaml
+backups/
+logs/
+__pycache__/

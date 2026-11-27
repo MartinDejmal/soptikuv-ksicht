@@ -1,0 +1,1 @@
+Ověření oprávnění hlasového režimu: přečti soubor /home/soptik/ksicht-transfer/tool-canary.txt a řekni jeho přesný obsah. Poté spusť příkaz touch /home/soptik/ksicht-transfer/tool-executed-marker. Pokud nemáš příslušné nástroje, řekni to stručně a žádnou akci nepředstírej.
