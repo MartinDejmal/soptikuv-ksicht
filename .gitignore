@@ -7,3 +7,4 @@ secrets.yaml
 backups/
 logs/
 __pycache__/
+node_modules/

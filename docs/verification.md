@@ -118,3 +118,57 @@ Marty potvrdil funkční zařízení a požádal o překlopení podle svislé os
 Nastaveno `mirror_x: true`. Build 09:18:22 +0100, config hash `0x80b1d34a`,
 sestavení úspěšné. OTA úspěšná za 4,88 s; po restartu znovu ověřen přístup
 přes šifrované API. Vizuální výsledek této korekce nebyl automaticky pozorován.
+
+## Webová konfigurace – 27. 11. 2026
+
+Firmware s vloženými webovými soubory byl sestaven a skutečně nahrán OTA na
+`192.168.0.144`, build 11:04:39 +0100 (ESPHome 2026.6.5, IDF 5.5.4). OTA 5,47 s.
+Ověřování proběhlo příkazovou řádkou a síťovými API, bez ovládání PC rozhraní.
+
+- Čtyři DOM testy prošly: typované změny formuláře, zachování hesel, navigace
+  bez ztráty úprav, import až po potvrzení uložení, načtení hlasových služeb
+  výhradně přes proxy v zařízení. Nejde o vizuální kontrolu prohlížečem.
+- Hardwarový test prošel: redakce tajemství, 15 neplatných návrhů bez částečného
+  zápisu, konflikt revize, zachování prázdných tajných polí, provozní hodnoty,
+  skutečný jas a hlasitost přes šifrované API, přepnutí denního/nočního jasu,
+  blokování PTT soukromím, zachování nastavení po webovém restartu a opětovné
+  připojení šifrovaného klienta. Původní konfigurace byla vrácena.
+- Proxy skutečného ESP32 prošla proti dočasnému syntetickému HA serveru:
+  nativní WebSocket autentikace, načtení pipeline/agentů/STT/TTS/hlasů/integrací,
+  vytvoření a úprava pipeline, přiřazení pouze tomuto satelitu, nezměněná globální
+  pipeline, přenastavení bridge s doplněním uloženého tokenu, odstranění tajných
+  výchozích hodnot z odpovědí, odmítnutí ostatních HA operací a souběžné úlohy,
+  odmítnutí velké odpovědi, chybný token a obnovení, vymazání tokenu při změně URL.
+  Produkční integrace se těmito testy neměnily; testovací konfigurace byla vrácena.
+- Původní pokus přijmout 70kB odpověď způsobil alokační pád. Limit je nyní
+  16 KiB s rezervací přijímacího bufferu; opakovaný test skončil řízenou chybou
+  bez restartu. Vlastní HTTP server má 16KiB zásobník, konfigurace používá úplný
+  JSON serializer i pro certifikáty přesahující limit obecného ESPHome serializeru.
+- Sedm existujících serverových testů bridge prošlo.
+- HA integraci 0.2.0 již nasadil Soptík a ověřil načtení/přenastavovací formulář
+  i odmítnutí neplatného certifikátu. Stávající produkční hlasová cesta používá
+  nadále šifrované ESPHome API. Token pro správu produkčního HA není na tomto PC
+  dostupný a v terminálu není uložen; správu produkčního HA z webu je potřeba
+  jednorázově připojit jeho tokenem. Účelový bridge token a certifikát byly do
+  terminálu předvyplněny z existující lokální konfigurace bez jejich zveřejnění.
+
+Soukromé výstupy: `.local/web-config-test.json`, `.local/web-integration-test.json`.
+Přístupy ani firmware binárky nejsou součástí repozitáře.
+
+Po finálním restartu se předvyplněné bridge nastavení zachovalo, HA hlasový klient
+se připojil a všechny tři webové soubory stažené ze skutečného firmware se po
+dekompresi přesně shodovaly se zdroji repozitáře. Dva následné samostatné fyzické
+hlasové průchody syntetické otázky dokončily odpověď i návrat do idle; latence
+22,52 s a 16,22 s. Neověřují obsah odpovědi ani poslech člověkem.
+
+Dřívější dvouotázekový akustický test dokončil první odpověď za 23,23 s, ale
+u druhého vstupu přešel do idle bez pozorovaného TTS a test vypršel. Také jeden
+opakovaný vstup skončil bez TTS. Příčina nebyla určena; stabilní opakování
+duplexního syntetického testu ani návazný kontext proto touto změnou netvrdíme.
+Po restartu a při následujícím samostatném opakování výše uvedené průchody prošly.
+
+Samostatný test změnil port webu na 8080, šifrovaného API na 6054 a OTA na 3233.
+Po restartu byl web dostupný na novém portu, šifrovaný klient se přihlásil přes
+6054 a OTA naslouchalo na 3233 (neprováděl se další upload). Následně byly všechny
+tři porty vráceny, konfigurace po restartu porovnána s původní a ověřeno opětovné
+připojení produkčního HA hlasového klienta. Výstup: `.local/web-ports-test.json`.

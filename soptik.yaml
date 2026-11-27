@@ -5,17 +5,119 @@ esphome:
     - face.h
     - ptt.h
   on_boot:
-    priority: -100
-    then:
+    - priority: 251
+      then:
+        - lambda: |-
+            id(wifi_id).set_output_power(id(web_config).number("wifi_power"));
+            auto mode = id(web_config).text("wifi_power_save");
+            id(wifi_id).set_power_save_mode(mode == "light" ? wifi::WIFI_POWER_SAVE_LIGHT :
+              mode == "high" ? wifi::WIFI_POWER_SAVE_HIGH : wifi::WIFI_POWER_SAVE_NONE);
+    - priority: 249
+      then:
+        - lambda: |-
+            auto &cfg = *id(web_config);
+            wifi::WiFiAP sta;
+            sta.set_ssid(cfg.text("wifi_ssid"));
+            sta.set_password(cfg.text("wifi_password"));
+            sta.set_hidden(cfg.flag("wifi_hidden"));
+            if (!cfg.flag("dhcp")) {
+              wifi::ManualIP address;
+              address.static_ip = network::IPAddress(cfg.text("ip"));
+              address.gateway = network::IPAddress(cfg.text("gateway"));
+              address.subnet = network::IPAddress(cfg.text("subnet"));
+              address.dns1 = network::IPAddress(cfg.text("dns1"));
+              address.dns2 = network::IPAddress(cfg.text("dns2"));
+              sta.set_manual_ip(address);
+            }
+            id(wifi_id).set_sta(sta);
+            wifi::WiFiAP recovery_ap;
+            recovery_ap.set_ssid(cfg.text("ap_ssid"));
+            recovery_ap.set_password(cfg.text("ap_password"));
+            id(wifi_id).set_ap(recovery_ap);
+            id(wifi_id).set_ap_timeout(uint32_t(cfg.number("ap_timeout") * 1000));
+            id(native_api).set_noise_psk(cfg.api_psk());
+            id(native_api).set_port(uint16_t(cfg.number("api_port")));
+            id(native_ota).set_auth_password(cfg.text("ota_password"));
+            id(native_ota).set_port(uint16_t(cfg.number("ota_port")));
+    - priority: -100
+      then:
       - microphone.mute: desk_mic
       - lambda: |-
           ESP_LOGI("hardware_test", "PSRAM total=%u bytes, free=%u bytes; heap free=%u bytes",
             unsigned(heap_caps_get_total_size(MALLOC_CAP_SPIRAM)),
             unsigned(heap_caps_get_free_size(MALLOC_CAP_SPIRAM)),
             unsigned(heap_caps_get_free_size(MALLOC_CAP_INTERNAL)));
-      - light.turn_on:
-          id: backlight
-          brightness: 55%
+      - lambda: |-
+          id(web_config).set_apply_callback([]() {
+            auto &cfg = *id(web_config);
+            id(face_display).set_mirror_x(cfg.flag("mirror_x"));
+            id(face_display).set_mirror_y(cfg.flag("mirror_y"));
+            id(face_display).set_swap_xy(cfg.flag("swap_xy"));
+            id(face_display).set_color_order(cfg.flag("bgr") ? display::COLOR_ORDER_BGR : display::COLOR_ORDER_RGB);
+            uint8_t mad = (cfg.flag("bgr") ? 0x08 : 0) | (cfg.flag("swap_xy") ? 0x20 : 0) |
+                          (cfg.flag("mirror_x") ? 0x40 : 0) | (cfg.flag("mirror_y") ? 0x80 : 0);
+            id(face_display).command(0x36);
+            id(face_display).data(mad);
+            id(face_display).invert_colors(cfg.flag("invert_colors"));
+            id(face_display).stop_poller();
+            id(face_display).set_update_interval(uint32_t(1000 / cfg.number("fps")));
+            id(face_display).start_poller();
+            auto light = id(backlight).turn_on();
+            light.set_brightness(cfg.number(cfg.flag("night_mode") ? "brightness_night" : "brightness_day") / 100.0f);
+            light.perform();
+            id(voice_player).set_volume_max(cfg.number("volume_limit") / 100.0f);
+            id(voice_player).make_call().set_volume(cfg.number("volume") / 100.0f).perform();
+            id(voice_source).set_gain_factor(int(cfg.number("mic_gain")));
+            id(assistant).set_noise_suppression_level(uint8_t(cfg.number("noise_suppression")));
+            id(assistant).set_auto_gain(uint8_t(cfg.number("auto_gain")));
+            id(assistant).set_volume_multiplier(cfg.number("volume_multiplier"));
+            id(assistant).set_conversation_timeout(uint32_t(cfg.number("conversation_timeout")) * 1000);
+            if (id(privacy).state != cfg.flag("privacy")) {
+              if (cfg.flag("privacy")) id(privacy).turn_on(); else id(privacy).turn_off();
+            }
+            if (id(night_mode).state != cfg.flag("night_mode")) {
+              if (cfg.flag("night_mode")) id(night_mode).turn_on(); else id(night_mode).turn_off();
+            }
+          });
+          id(web_config).set_action_callback([](const std::string &action) {
+            if (action == "ptt") id(toggle_turn).execute();
+            else if (action == "cancel") id(cancel_turn).execute();
+            else if (action == "speaker_test") id(speaker_test_button).press();
+            else if (action == "microphone_test") id(microphone_test_button).press();
+            else if (action == "reset_context") id(assistant).reset_conversation_id();
+          });
+          id(web_config).set_status_callback([]() {
+            return json::build_json([](JsonObject root) {
+              root["state"] = soptik::label(soptik::resolve(id(stage), id(wifi_id).is_connected(), id(voice_connected),
+                id(privacy).state, id(mic_test_active), id(desk_speaker).is_running() &&
+                id(voice_player).state == media_player::MEDIA_PLAYER_STATE_ANNOUNCING, millis()));
+              char ip[network::IP_ADDRESS_BUFFER_SIZE];
+              id(wifi_id).wifi_sta_ip_addresses()[0].str_to(ip);
+              char ssid[wifi::SSID_BUFFER_SIZE];
+              root["ip"] = ip; root["ssid"] = id(wifi_id).wifi_ssid_to(ssid);
+              root["rssi"] = id(wifi_id).wifi_rssi(); root["uptime"] = millis() / 1000;
+              root["voice_connected"] = id(voice_connected); root["privacy"] = id(privacy).state;
+              root["mic_peak"] = id(mic_peak); root["revision"] = id(web_config).revision();
+              root["name"] = App.get_name(); root["mac"] = get_mac_address_pretty();
+              root["version"] = ESPHOME_VERSION; root["build"] = __DATE__ " " __TIME__;
+              root["heap"] = heap_caps_get_free_size(MALLOC_CAP_INTERNAL);
+              root["psram"] = heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
+            });
+          });
+          id(web_config).start();
+
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [ksicht_web]
+
+ksicht_web:
+  id: web_config
+  initial_ssid: !secret wifi_ssid
+  initial_wifi_password: !secret wifi_password
+  initial_api_key: !secret api_encryption_key
+  initial_ota_password: !secret ota_password
 
 esp32:
   board: esp32-s3-devkitc-1
@@ -36,12 +138,14 @@ logger:
     audio_pipeline: WARN
 
 api:
+  id: native_api
   encryption:
     key: !secret api_encryption_key
   reboot_timeout: 0s
 
 ota:
   - platform: esphome
+    id: native_ota
     password: !secret ota_password
 
 wifi:
@@ -50,6 +154,9 @@ wifi:
   password: !secret wifi_password
   power_save_mode: none
   reboot_timeout: 0s
+  ap:
+    ssid: Soptik-Nastaveni
+    ap_timeout: 60s
   on_disconnect:
     - script.execute: cancel_turn
 
@@ -69,6 +176,12 @@ globals:
   - id: mic_test_active
     type: bool
     initial_value: 'false'
+  - id: boot_pressed_at
+    type: uint32_t
+    initial_value: '0'
+  - id: boot_long_fired
+    type: bool
+    initial_value: 'false'
 
 output:
   - platform: ledc
@@ -83,6 +196,10 @@ light:
     output: backlight_pwm
     restore_mode: ALWAYS_ON
     default_transition_length: 250ms
+    on_state:
+      - lambda: |-
+          id(web_config).remember(id(web_config).flag("night_mode") ? "brightness_night" : "brightness_day",
+            str_sprintf("%d", int(roundf(id(backlight).remote_values.get_brightness() * 100))));
 
 switch:
   - platform: template
@@ -92,17 +209,23 @@ switch:
     restore_mode: RESTORE_DEFAULT_OFF
     turn_on_action:
       - script.execute: cancel_turn
+      - lambda: id(web_config).remember("privacy", "true");
+    turn_off_action:
+      - lambda: id(web_config).remember("privacy", "false");
   - platform: template
+    id: night_mode
     name: Noční jas
     optimistic: true
     turn_on_action:
+      - lambda: id(web_config).remember("night_mode", "true");
       - light.turn_on:
           id: backlight
-          brightness: 12%
+          brightness: !lambda return id(web_config).number("brightness_night") / 100.0f;
     turn_off_action:
+      - lambda: id(web_config).remember("night_mode", "false");
       - light.turn_on:
           id: backlight
-          brightness: 55%
+          brightness: !lambda return id(web_config).number("brightness_day") / 100.0f;
 
 spi:
   clk_pin: GPIO14
@@ -136,7 +259,8 @@ display:
       int state = soptik::resolve(id(stage), id(wifi_id).is_connected(), id(voice_connected),
         id(privacy).state, id(mic_test_active),
         id(voice_player).state == media_player::MEDIA_PLAYER_STATE_ANNOUNCING && id(desk_speaker).is_running(), millis());
-      soptik::draw(it, id(status_font), state, millis());
+      soptik::draw(it, id(status_font), state, millis(), id(web_config).flag("animations"),
+        id(web_config).flag("show_status"), uint32_t(id(web_config).number("blink_period")));
 
 i2s_audio:
   - id: mic_bus
@@ -188,17 +312,21 @@ media_player:
       format: WAV
       sample_rate: 16000
       num_channels: 1
+    on_state:
+      - lambda: id(web_config).remember("volume", str_sprintf("%d", int(roundf(id(voice_player).volume * 100))));
     on_idle:
       - if:
           condition:
             lambda: return id(stage) == 4;
           then:
             - script.stop: turn_timeout
+            - script.stop: response_wait
             - lambda: id(stage) = 1;
 
 voice_assistant:
   id: assistant
   microphone:
+    id: voice_source
     microphone: desk_mic
     gain_factor: 4
   media_player: voice_player
@@ -222,10 +350,14 @@ voice_assistant:
     - microphone.mute: desk_mic
     - lambda: id(capture_authorized) = false;
     - lambda: id(stage) = 3;
+    - script.stop: turn_timeout
+    - script.execute: response_wait
   on_stt_end:
     - microphone.mute: desk_mic
     - lambda: id(capture_authorized) = false;
     - lambda: id(stage) = 3;
+    - script.stop: turn_timeout
+    - script.execute: response_wait
   on_tts_start:
     - lambda: id(stage) = 3;
   on_tts_end:
@@ -238,6 +370,7 @@ voice_assistant:
           lambda: return id(stage) != 4;
         then:
           - script.stop: turn_timeout
+          - script.stop: response_wait
     - lambda: |-
         if (id(stage) != 4 && id(stage) != 7) id(stage) = 1;
   on_error:
@@ -257,18 +390,24 @@ binary_sensor:
     filters:
       - delayed_on: 30ms
       - delayed_off: 30ms
-    on_click:
-      min_length: 40ms
-      max_length: 700ms
-      then:
-      - script.execute: toggle_turn
-    on_multi_click:
-      - timing:
-          - ON for at least 1s
-        then:
-          - switch.toggle: privacy
+    on_press:
+      - lambda: id(boot_pressed_at) = millis(); id(boot_long_fired) = false;
+      - script.execute: boot_hold
+    on_release:
+      - script.stop: boot_hold
+      - if:
+          condition:
+            lambda: return !id(boot_long_fired) && millis() - id(boot_pressed_at) >= id(web_config).number("button_min_ms");
+          then:
+            - script.execute: toggle_turn
 
 script:
+  - id: boot_hold
+    mode: restart
+    then:
+      - delay: !lambda return uint32_t(id(web_config).number("button_long_ms"));
+      - lambda: id(boot_long_fired) = true;
+      - switch.toggle: privacy
   - id: pipeline_error
     mode: restart
     then:
@@ -301,8 +440,7 @@ script:
                         - microphone.unmute: desk_mic
                         - lambda: id(capture_authorized) = true;
                         - lambda: id(stage) = 3;
-                        - voice_assistant.start:
-                            silence_detection: false
+                        - lambda: id(assistant).request_start(false, id(web_config).flag("silence_detection"));
                         - script.execute: turn_timeout
   - id: cancel_turn
     mode: restart
@@ -319,6 +457,7 @@ script:
             - microphone.stop_capture: desk_mic
       - lambda: id(mic_test_active) = false;
       - script.stop: turn_timeout
+      - script.stop: response_wait
       - voice_assistant.stop:
       - media_player.stop:
           id: voice_player
@@ -328,7 +467,7 @@ script:
   - id: turn_timeout
     mode: restart
     then:
-      - delay: 30s
+      - delay: !lambda return uint32_t(id(web_config).number("record_limit") * 1000);
       - if:
           condition:
             lambda: return id(stage) == 2;
@@ -337,7 +476,11 @@ script:
             - lambda: id(capture_authorized) = false;
             - lambda: soptik::finish_capture(id(assistant));
             - lambda: id(stage) = 3;
-      - delay: 60s
+            - script.execute: response_wait
+  - id: response_wait
+    mode: restart
+    then:
+      - delay: !lambda return uint32_t(id(web_config).number("response_timeout") * 1000);
       - if:
           condition:
             lambda: return id(stage) == 3 || (id(stage) == 4 && !id(desk_speaker).is_running());
@@ -378,6 +521,7 @@ button:
     name: Restart
   - platform: template
     name: Test reproduktoru
+    id: speaker_test_button
     entity_category: diagnostic
     on_press:
       - if:
@@ -412,6 +556,7 @@ button:
                       format: Speaker failed to start
   - platform: template
     name: Test mikrofonu 3s
+    id: microphone_test_button
     entity_category: diagnostic
     on_press:
       - if:

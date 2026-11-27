@@ -21,6 +21,9 @@ lokální Piper → reproduktor ESP32.
   Zdroj je v tomto repozitáři; konfigurace přes UI vyžaduje URL bridge, jeho
   samostatný token a PEM certifikát. Certifikát se ověřuje včetně jména/IP;
   přesměrování jsou zakázaná.
+  Verze **0.2.0** přidává přenastavení existující integrace bez odstranění entity
+  a pipeline; prázdný token při přenastavení ponechá uložený údaj. Průvodce je
+  dostupný i z [webu terminálu](../docs/web-configuration.md).
 - SOPTIK: bridge `https://192.168.0.245:18790`, user service
   `soptik-voice-bridge.service`, soubory `~/.openclaw/ksicht-bridge/`.
 - OpenClaw 2026.11.3, stávající model `openai/gpt-6.1-terra`; Gateway zůstává

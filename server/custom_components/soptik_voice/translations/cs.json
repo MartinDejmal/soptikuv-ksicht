@@ -1,8 +1,8 @@
 {
   "title": "Soptík Voice",
   "config": {
-    "step": {"user": {"title": "Soptíkův hlas", "data": {"url": "HTTPS adresa bridge", "token": "Účelový token bridge", "certificate": "Připnutý certifikát serveru (PEM)"}}},
-    "error": {"invalid_certificate": "Neplatná HTTPS adresa nebo certifikát", "invalid_auth": "Neplatný token bridge", "cannot_connect": "Hlasový bridge není dostupný"},
-    "abort": {"already_configured": "Tento bridge už je nastavený"}
+    "step": {"user": {"title": "Soptíkův hlas", "data": {"url": "HTTPS adresa bridge", "token": "Účelový token bridge", "certificate": "Připnutý certifikát serveru (PEM)"}}, "reconfigure": {"title": "Upravit napojení Soptíkova hlasu", "data": {"url": "HTTPS adresa bridge", "token": "Nový token (prázdný ponechá původní)", "certificate": "Připnutý certifikát serveru (PEM)"}}},
+    "error": {"invalid_certificate": "Neplatná HTTPS adresa nebo certifikát", "invalid_auth": "Neplatný token bridge", "cannot_connect": "Hlasový bridge není dostupný", "already_configured": "Tento bridge už je nastavený"},
+    "abort": {"already_configured": "Tento bridge už je nastavený", "reconfigure_successful": "Napojení hlasového bridge bylo aktualizováno"}
   }
 }

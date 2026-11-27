@@ -8,6 +8,14 @@ revize 2. Žádné přístupy ani zálohy flash nepatří do Gitu.
 
 [Původní zadání v Markdownu](docs/zadani.md) · [Výsledky ověření](docs/verification.md)
 
+## Webová konfigurace
+
+Na zařízení běží české webové rozhraní: **[http://192.168.0.144/](http://192.168.0.144/)**.
+Nastavuje displej, zvuk, PTT, síť, přístupové údaje a hlasové integrace; nabízí
+diagnostiku, restart a import/export konfigurace. Web nemá autentikaci, dle zadání.
+Funguje bez CDN a ukládá nastavení do NVS v zařízení. Podrobnosti v
+[návodu k webové konfiguraci](docs/web-configuration.md).
+
 ## Ovládání
 
 - Krátký stisk BOOT: začít nahrávání; další stisk ukončí promluvu.
@@ -86,8 +94,11 @@ se zapisuje do `docs/verification.md`.
 .venv/Scripts/python.exe tools/device.py soptikuv-ksicht.local ptt
 ```
 
-Klient čte API klíč pouze z lokálního `secrets.yaml`. Firmware nepoužívá HA token
-ani OpenClaw Gateway token. Přepisy a obsah řeči se do firmware logů nevypisují.
+Klient čte API klíč pouze z lokálního `secrets.yaml`; po jeho změně ve webu je nutné
+aktualizovat i tento soubor. Běžný hlasový provoz používá šifrované ESPHome API.
+Pro správu integrací lze do zařízení uložit HA token a účelový token bridge;
+web je zpět nevydává. OpenClaw Gateway token zůstává na serveru.
+Přepisy a obsah řeči se do firmware logů nevypisují.
 
 ## Provoz
 
