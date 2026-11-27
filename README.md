@@ -1,8 +1,12 @@
 # Soptíkův ksicht
 
+Voice interface for OpenClaw assistant "Soptík"
+
 ESPHome firmware pro kulatý hlasový terminál ESP32-S3 N16R8. Projekt vzniká podle
 [zadání v BookStacku](http://192.168.0.245:6875/books/backlog-infrastruktury/page/soptikuv-ksicht-hlasovy-esp32-terminal-analyza-a-zadani),
 revize 2. Žádné přístupy ani zálohy flash nepatří do Gitu.
+
+[Původní zadání v Markdownu](docs/zadani.md) · [Výsledky ověření](docs/verification.md)
 
 ## Ovládání
 
