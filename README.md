@@ -36,7 +36,8 @@ Copy-Item secrets.example.yaml secrets.yaml
 
 Firmware používá dvě nezávislá I2S rozhraní. Mikrofon čte levý 32bit slot při
 16 kHz, hlasový zdroj jej převádí na PCM16 se zesílením 4. Přehrávač žádá WAV,
-16 kHz mono. Displej má BGR, inverzi a žádné zrcadlení; SPI prozatím 40 MHz.
+16 kHz mono. Displej má BGR, inverzi a zrcadlení podle svislé osy (`mirror_x`);
+SPI prozatím 40 MHz.
 Výchozí hlasitost přehrávače je 75 %, výstupní maximum je omezeno na 90 %.
 Ovladač používá logaritmickou regulaci; procenta nejsou lineární zesílení vzorků.
 

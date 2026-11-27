@@ -128,7 +128,7 @@ display:
       width: 240
       height: 240
     transform:
-      mirror_x: false
+      mirror_x: true
       mirror_y: false
       swap_xy: false
     update_interval: 80ms

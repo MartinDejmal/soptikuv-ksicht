@@ -94,7 +94,7 @@
 
 Výsledky se doplňují pouze po skutečném provedení, včetně zjištěných omezení.
 
-## Finální firmware
+## První ověřený MVP firmware
 
 Úspěšný build 27. 11. 2026 02:16:27 +0100, config hash `0xf325bf67`, OTA
 úspěšná (5,05 s). SHA-256 lokálního `firmware.bin`:
@@ -111,3 +111,10 @@ odebrán pouze z vlastní položky authorized_keys; nový pokus s týmž klíče
 skutečně odmítnut. Ostatní SSH klíče zachovány. Veřejné zdroje prošly kontrolou
 proti skutečným Wi-Fi/API/OTA/bridge tajemstvím bez nálezu; tajné soubory a flash
 záloha jsou ignorované Gitem.
+
+## Korekce displeje – 27. 11. 2026 ráno
+
+Marty potvrdil funkční zařízení a požádal o překlopení podle svislé osy.
+Nastaveno `mirror_x: true`. Build 09:18:22 +0100, config hash `0x80b1d34a`,
+sestavení úspěšné. OTA úspěšná za 4,88 s; po restartu znovu ověřen přístup
+přes šifrované API. Vizuální výsledek této korekce nebyl automaticky pozorován.
